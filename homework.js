@@ -12,6 +12,8 @@ const API_PATH = process.env.API_PATH;
 const BASE_URL = "https://livejs-api.hexschool.io";
 const ADMIN_TOKEN = process.env.API_KEY;
 
+const URL = `${BASE_URL}/api/livejs/v1/customer/${API_PATH}`
+
 // ========================================
 // 任務一：基礎 fetch 練習
 // ========================================
@@ -22,11 +24,10 @@ const ADMIN_TOKEN = process.env.API_KEY;
  * @returns {Promise<Array>} - 回傳 products 陣列
  */
 async function getProducts() {
-	// 請實作此函式
-	// 提示：
-	// 1. 使用 fetch() 發送 GET 請求
-	// 2. 使用 response.json() 解析回應
-	// 3. 回傳 data.products
+	const response = await fetch(`${URL}/products`);
+	const { products } = await response.json();
+
+	return products;
 }
 
 /**
@@ -34,7 +35,18 @@ async function getProducts() {
  * @returns {Promise<Object>} - 回傳 { carts: [...], total: 數字, finalTotal: 數字 }
  */
 async function getCart() {
-	// 請實作此函式
+	const response = await fetch(`${URL}/carts`);
+	const {
+		carts,
+		total,
+		finalTotal,
+	} = await response.json();
+
+	return {
+		carts,
+		total,
+		finalTotal,
+	};
 }
 
 /**
@@ -42,12 +54,24 @@ async function getCart() {
  * @returns {Promise<Object>} - 回傳 { success: boolean, data?: [...], error?: string }
  */
 async function getProductsSafe() {
-	// 請實作此函式
-	// 提示：
-	// 1. 加上 try-catch 處理錯誤
-	// 2. 檢查 response.ok 判斷是否成功
-	// 3. 成功回傳 { success: true, data: [...] }
-	// 4. 失敗回傳 { success: false, error: '錯誤訊息' }
+	try {
+		const response = await fetch(`${URL}/products`);
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.message);
+		}
+
+		return {
+			success: true,
+			data: data.products,
+		};
+	} catch (error) {
+		return {
+			success: false,
+			error: error.message
+		};
+	}
 }
 
 // ========================================
@@ -61,12 +85,39 @@ async function getProductsSafe() {
  * @returns {Promise<Object>} - 回傳更新後的購物車資料
  */
 async function addToCart(productId, quantity) {
-	// 請實作此函式
-	// 提示：
-	// 1. 發送 POST 請求
-	// 2. body 格式：{ data: { productId: "xxx", quantity: 1 } }
-	// 3. 記得設定 headers: { 'Content-Type': 'application/json' }
-	// 4. body 要用 JSON.stringify() 轉換
+	if (quantity <= 0 || !productId) {
+		return {
+			success: false,
+			error: '無效參數輸入',
+		}
+	}
+
+	try {
+		const response = await fetch(`${URL}/carts`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				data: {
+					productId,
+					quantity,
+				}
+			})
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.message);
+		}
+
+		return data;
+	} catch (error) {
+		return {
+			success: false,
+			error: error.message,
+		}
+	}
 }
 
 /**
@@ -76,10 +127,39 @@ async function addToCart(productId, quantity) {
  * @returns {Promise<Object>} - 回傳更新後的購物車資料
  */
 async function updateCartItem(cartId, quantity) {
-	// 請實作此函式
-	// 提示：
-	// 1. 發送 PATCH 請求
-	// 2. body 格式：{ data: { id: "購物車ID", quantity: 數量 } }
+	if (quantity <= 0 || !cartId) {
+		return {
+			success: false,
+			error: '無效參數輸入',
+		}
+	}
+
+	try {
+		const response = await fetch(`${URL}/carts`, {
+			method: 'PATCH',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				data: {
+					id: cartId,
+					quantity,
+				}
+			})
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.message);
+		}
+
+		return data;
+	} catch (error) {
+		return {
+			success: false,
+			error: error.message,
+		}
+	}
 }
 
 /**
@@ -88,8 +168,30 @@ async function updateCartItem(cartId, quantity) {
  * @returns {Promise<Object>} - 回傳更新後的購物車資料
  */
 async function removeCartItem(cartId) {
-	// 請實作此函式
-	// 提示：發送 DELETE 請求到 /carts/{id}
+	if (!cartId) {
+		return {
+			success: false,
+			error: '無效參數輸入',
+		}
+	}
+
+	try {
+		const response = await fetch(`${URL}/carts/${cartId}`, {
+			method: 'DELETE',
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.message);
+		}
+
+		return data;
+	} catch (error) {
+		return {
+			success: false,
+			error: error.message,
+		};
+	}
 }
 
 /**
@@ -97,8 +199,23 @@ async function removeCartItem(cartId) {
  * @returns {Promise<Object>} - 回傳清空後的購物車資料
  */
 async function clearCart() {
-	// 請實作此函式
-	// 提示：發送 DELETE 請求到 /carts
+	try {
+		const response = await fetch(`${URL}/carts`, {
+			method: 'DELETE',
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.message);
+		}
+
+		return data;
+	} catch (error) {
+		return {
+			success: false,
+			error: error.message,
+		};
+	}
 }
 
 // ========================================
@@ -111,13 +228,32 @@ async function clearCart() {
 1. HTTP 狀態碼的分類（1xx, 2xx, 3xx, 4xx, 5xx 各代表什麼）
    答：
 
+   1xx 是伺服器已收到請求
+   2xx 是請求成功
+   3xx 是轉址、重導向，或是有進一步動作
+   4xx 是 client 端發生錯誤
+   5xx 是 server 端發生錯誤
+
 2. GET、POST、PATCH、PUT、DELETE 的差異
    答：
+
+   GET 取得資料
+   POST 新增資料
+   PATCH 更新部份資料，所以可傳入部份資料即可
+   PUT 更新資料，但需用整筆資料做替換
+   DELETE 刪除資料
+
+   idempotence 的有 GET, PUT, DELETE
+   不具的有 POST, PATCH（根據實作狀況）
+
+   而 idempotence 指同樣的行為執行一次或多次，對伺服器資源的最終狀態影響是相同的。
 
 3. 什麼是 RESTful API？
    答：
 
+   Representational State Transfer
 
+   運用 HTTP Method 與 資源名稱 形成一種 api 的格式，如 GET /products
 */
 
 // ========================================
