@@ -228,13 +228,32 @@ async function clearCart() {
 1. HTTP 狀態碼的分類（1xx, 2xx, 3xx, 4xx, 5xx 各代表什麼）
    答：
 
+   1xx 是伺服器已收到請求
+   2xx 是請求成功
+   3xx 是轉址、重導向，或是有進一步動作
+   4xx 是 client 端發生錯誤
+   5xx 是 server 端發生錯誤
+
 2. GET、POST、PATCH、PUT、DELETE 的差異
    答：
+
+   GET 取得資料
+   POST 新增資料
+   PATCH 更新部份資料，所以可傳入部份資料即可
+   PUT 更新資料，但需用整筆資料做替換
+   DELETE 刪除資料
+
+   idempotence 的有 GET, PUT, DELETE
+   不具的有 POST, PATCH（根據實作狀況）
+
+   而 idempotence 指同樣的行為執行一次或多次，對伺服器資源的最終狀態影響是相同的。
 
 3. 什麼是 RESTful API？
    答：
 
+   Representational State Transfer
 
+   運用 HTTP Method 與 資源名稱 形成一種 api 的格式，如 GET /products
 */
 
 // ========================================
